@@ -1,0 +1,47 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-divipol
+      author: e14-hub
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: divipol
+      changes:
+        - sql:
+            sql: |
+              CREATE SEQUENCE divipol_seq START WITH 1 INCREMENT BY 1 NO MINVALUE NO MAXVALUE CACHE 1;
+
+              CREATE TABLE divipol (
+                  iddivipol integer NOT NULL DEFAULT nextval('divipol_seq'),
+                  clase character(1) NOT NULL,
+                  coddepto integer NOT NULL,
+                  codmipio integer NOT NULL,
+                  codzona integer NOT NULL,
+                  codpuesto character varying(2) NOT NULL,
+                  nomdepto character varying(50),
+                  nommipio character varying(50),
+                  nompuesto character varying(100),
+                  nummesas integer,
+                  potfemenino integer,
+                  potmasculino integer,
+                  pottotal integer,
+                  jal integer,
+                  nomjal character varying(30),
+                  indicador integer,
+                  expandida integer,
+                  direccion character varying(60),
+                  cordenadas point,
+                  search_vector tsvector
+              );
+
+              ALTER SEQUENCE divipol_seq OWNED BY divipol.iddivipol;
+
+              ALTER TABLE ONLY divipol ADD CONSTRAINT pk_divipol PRIMARY KEY (iddivipol);
+
+              CREATE INDEX idx_divipol_codigo_compuesto ON divipol USING btree (coddepto, codmipio, codzona, codpuesto);
+              CREATE INDEX idx_divipol_fulltext ON divipol USING gin (search_vector);
+
+              CREATE TRIGGER divipol_search_vector_trigger
+                  BEFORE INSERT OR UPDATE ON divipol
+                  FOR EACH ROW EXECUTE FUNCTION divipol_search_vector_update();

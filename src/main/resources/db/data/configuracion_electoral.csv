@@ -1,0 +1,6 @@
+id,clave,valor,descripcion,activo,created_date,last_modified_date,created_by,last_modified_by
+1,inscripcion_testigos_inicio,2026-01-01T00:00:00Z,Fecha de inicio del período de inscripción de testigos electorales,t,2026-02-26 16:27:42.567944,2026-02-26 16:27:42.567944,system,
+2,inscripcion_testigos_fin,2026-12-31T23:59:59Z,Fecha de fin del período de inscripción de testigos electorales,t,2026-02-26 16:27:42.567944,2026-02-26 16:27:42.567944,system,
+3,fecha_elecciones,2026-05-25,Fecha de las elecciones,t,2026-02-26 16:27:42.567944,2026-02-26 16:27:42.567944,system,
+4,max_remanentes_menos_10_mesas,1,Máximo de testigos remanentes por organización en puestos con menos de 10 mesas,t,2026-02-26 16:27:42.567944,2026-02-26 16:27:42.567944,system,
+5,max_remanentes_porcentaje,10,Porcentaje máximo de testigos remanentes respecto al número de mesas (para puestos con 10+ mesas),t,2026-02-26 16:27:42.567944,2026-02-26 16:27:42.567944,system,

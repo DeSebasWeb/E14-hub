@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 019-refactor-e14-resultado
+      author: Juan Sebastian Lopez
+      preConditions:
+        - onFail: MARK_RAN
+        - columnExists:
+            tableName: e14_resultado
+            columnName: cod_depto
+      changes:
+        - sql:
+            sql: |
+              -- Drop indices que usan columnas redundantes
+              DROP INDEX IF EXISTS idx_e14_resultado_depto;
+              DROP INDEX IF EXISTS idx_e14_resultado_puesto;
+
+              -- Drop FK a divipol (se reemplaza por FK a mesa_votacion)
+              ALTER TABLE e14_resultado DROP CONSTRAINT IF EXISTS fk_e14_resultado_divipol;
+
+              -- Drop columnas redundantes
+              ALTER TABLE e14_resultado DROP COLUMN IF EXISTS cod_depto;
+              ALTER TABLE e14_resultado DROP COLUMN IF EXISTS cod_mipio;
+              ALTER TABLE e14_resultado DROP COLUMN IF EXISTS cod_zona;
+              ALTER TABLE e14_resultado DROP COLUMN IF EXISTS cod_puesto;
+              ALTER TABLE e14_resultado DROP COLUMN IF EXISTS mesa;
+              ALTER TABLE e14_resultado DROP COLUMN IF EXISTS puesto_id;
+
+              -- Agregar FK a mesa_votacion (1 E14 por mesa)
+              ALTER TABLE e14_resultado ADD COLUMN mesa_id bigint NOT NULL;
+              ALTER TABLE e14_resultado ADD CONSTRAINT fk_e14_resultado_mesa FOREIGN KEY (mesa_id) REFERENCES mesa_votacion(id);
+              ALTER TABLE e14_resultado ADD CONSTRAINT uk_e14_resultado_mesa UNIQUE (mesa_id);
+
+              CREATE INDEX idx_e14_resultado_mesa ON e14_resultado USING btree (mesa_id);

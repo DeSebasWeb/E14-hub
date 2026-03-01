@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 014-load-divipol-data
+      author: e14-hub
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 0
+            sql: SELECT count(*) FROM divipol
+      changes:
+        - loadData:
+            tableName: divipol
+            file: db/data/divipol.csv
+            separator: ","
+            encoding: UTF-8

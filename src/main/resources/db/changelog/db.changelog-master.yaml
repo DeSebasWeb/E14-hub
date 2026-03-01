@@ -1,0 +1,58 @@
+databaseChangeLog:
+  # Extensión requerida para fulltext search
+  - include:
+      file: db/changelog/000-create-extensions.yaml
+
+  # Tablas existentes (baseline) — orden respeta FK dependencies
+  - include:
+      file: db/changelog/001-create-divipol.yaml
+  - include:
+      file: db/changelog/002-create-divipol-views.yaml
+  - include:
+      file: db/changelog/003-create-organizacion-politica.yaml
+  - include:
+      file: db/changelog/004-create-mesa-votacion.yaml
+  - include:
+      file: db/changelog/005-create-jurado.yaml
+  - include:
+      file: db/changelog/006-create-comision-escrutadora.yaml
+  - include:
+      file: db/changelog/007-create-configuracion-electoral.yaml
+  - include:
+      file: db/changelog/008-create-testigo-electoral.yaml
+  - include:
+      file: db/changelog/009-create-testigo-mesa.yaml
+  - include:
+      file: db/changelog/010-create-testigo-puesto.yaml
+  - include:
+      file: db/changelog/011-create-testigo-comision.yaml
+  - include:
+      file: db/changelog/012-create-credencial.yaml
+  - include:
+      file: db/changelog/013-create-reclamacion.yaml
+
+  # Datos iniciales
+  - include:
+      file: db/changelog/014-load-divipol-data.yaml
+  - include:
+      file: db/changelog/015-load-mesa-votacion-data.yaml
+  - include:
+      file: db/changelog/016-load-configuracion-data.yaml
+
+  # Tablas nuevas (e14-hub)
+  - include:
+      file: db/changelog/017-create-e14-resultado.yaml
+  - include:
+      file: db/changelog/018-create-usuario.yaml
+
+  # Refactoring — eliminar datos duplicados en e14_resultado
+  - include:
+      file: db/changelog/019-refactor-e14-resultado.yaml
+
+  # Agregar tipo de E14 (SENADO, CAMARA, PRESIDENTE)
+  - include:
+      file: db/changelog/020-add-tipo-e14-resultado.yaml
+
+  # Tabla para E14 con DIVIPOL inconsistente
+  - include:
+      file: db/changelog/021-create-e14-no-resuelto.yaml

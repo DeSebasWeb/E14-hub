@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 015-load-mesa-votacion-data
+      author: e14-hub
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 0
+            sql: SELECT count(*) FROM mesa_votacion
+      changes:
+        - loadData:
+            tableName: mesa_votacion
+            file: db/data/mesa_votacion.csv
+            separator: ","
+            encoding: UTF-8

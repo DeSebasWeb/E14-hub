@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 020-add-tipo-e14-resultado
+      author: Juan Sebastian Lopez
+      comment: "Agregar columna tipo (SENADO, CAMARA, PRESIDENTE) a e14_resultado. Cada mesa puede tener hasta 3 PDFs, uno por tipo."
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE e14_resultado ADD COLUMN tipo character varying(20) NOT NULL DEFAULT 'SENADO';
+              ALTER TABLE e14_resultado DROP CONSTRAINT IF EXISTS uk_e14_resultado_mesa;
+              ALTER TABLE e14_resultado ADD CONSTRAINT uk_e14_resultado_mesa_tipo UNIQUE (mesa_id, tipo);

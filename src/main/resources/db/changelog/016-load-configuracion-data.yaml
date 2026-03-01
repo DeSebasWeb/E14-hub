@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 016-load-configuracion-data
+      author: e14-hub
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 0
+            sql: SELECT count(*) FROM configuracion_electoral
+      changes:
+        - loadData:
+            tableName: configuracion_electoral
+            file: db/data/configuracion_electoral.csv
+            separator: ","
+            encoding: UTF-8

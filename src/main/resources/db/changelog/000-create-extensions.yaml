@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: 000-create-extensions
+      author: e14-hub
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - sqlCheck:
+                expectedResult: 1
+                sql: SELECT count(*) FROM pg_extension WHERE extname = 'unaccent'
+      changes:
+        - sql:
+            sql: CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public;
+
+  - changeSet:
+      id: 000-create-search-function
+      author: e14-hub
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - sqlCheck:
+                expectedResult: 1
+                sql: SELECT count(*) FROM pg_proc WHERE proname = 'divipol_search_vector_update'
+      changes:
+        - sql:
+            sql: |
+              CREATE FUNCTION divipol_search_vector_update() RETURNS trigger
+                  LANGUAGE plpgsql
+                  AS $$
+                  BEGIN
+                      NEW.search_vector := to_tsvector('spanish',
+                          unaccent(COALESCE(NEW.nomdepto, '') || ' ' ||
+                          COALESCE(NEW.nommipio, '') || ' ' ||
+                          COALESCE(NEW.nompuesto, ''))
+                      );
+                      RETURN NEW;
+                  END;
+                  $$;

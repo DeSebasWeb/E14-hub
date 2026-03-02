@@ -10,4 +10,8 @@ public interface E14ResultadoPersistencePort {
     boolean existsByE14Name(String e14Name);
 
     void saveNoResuelto(String e14Name, DivipolCode divipol, MotivoNoResuelto motivo);
+
+    boolean savePartido(String e14Name, String partido, String tipo, DivipolCode divipol);
+
+    void saveNoResueltoPartido(String e14Name, String partido, DivipolCode divipol, MotivoNoResuelto motivo);
 }

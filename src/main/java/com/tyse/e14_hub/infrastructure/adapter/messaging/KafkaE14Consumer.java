@@ -24,26 +24,54 @@ public class KafkaE14Consumer {
     @KafkaListener(topics = "${e14hub.kafka.topic}", groupId = "${spring.kafka.consumer.group-id}")
     public void onE14Processed(Map<String, Object> event) {
         try {
-            String e14Name = (String) event.get("e14Name");
-            var divipolMap = (Map<String, String>) event.get("divipol");
+            String partido = (String) event.get("partido");
 
-            if (e14Name == null || divipolMap == null) {
-                logger.warning(() -> "Invalid event received, missing e14Name or divipol: " + event);
-                return;
+            if (partido != null) {
+                processPartidoEvent(event, partido);
+            } else {
+                processRegularEvent(event);
             }
-
-            var divipol = new DivipolCode(
-                    divipolMap.getOrDefault("codigoDepartamento", "00"),
-                    divipolMap.getOrDefault("codigoMunicipio", "000"),
-                    divipolMap.getOrDefault("zona", ""),
-                    divipolMap.getOrDefault("puesto", ""),
-                    divipolMap.getOrDefault("mesa", "")
-            );
-
-            registerE14UseCase.registerE14(e14Name, divipol);
-
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Error processing Kafka event: " + event, e);
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void processRegularEvent(Map<String, Object> event) {
+        String e14Name = (String) event.get("e14Name");
+        var divipolMap = (Map<String, String>) event.get("divipol");
+
+        if (e14Name == null || divipolMap == null) {
+            logger.warning(() -> "Invalid regular event, missing e14Name or divipol: " + event);
+            return;
+        }
+
+        var divipol = buildDivipolCode(divipolMap);
+        registerE14UseCase.registerE14(e14Name, divipol);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void processPartidoEvent(Map<String, Object> event, String partido) {
+        String archivo = (String) event.get("archivo");
+        String tipo = (String) event.get("tipo");
+        var divipolMap = (Map<String, String>) event.get("divipol");
+
+        if (archivo == null || tipo == null || divipolMap == null) {
+            logger.warning(() -> "Invalid partido event, missing archivo, tipo or divipol: " + event);
+            return;
+        }
+
+        var divipol = buildDivipolCode(divipolMap);
+        registerE14UseCase.registerPartidoE14(partido, archivo, tipo, divipol);
+    }
+
+    private static DivipolCode buildDivipolCode(Map<String, String> divipolMap) {
+        return new DivipolCode(
+                divipolMap.getOrDefault("codigoDepartamento", "00"),
+                divipolMap.getOrDefault("codigoMunicipio", "000"),
+                divipolMap.getOrDefault("zona", ""),
+                divipolMap.getOrDefault("puesto", ""),
+                divipolMap.getOrDefault("mesa", "")
+        );
     }
 }

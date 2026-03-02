@@ -56,3 +56,9 @@ databaseChangeLog:
   # Tabla para E14 con DIVIPOL inconsistente
   - include:
       file: db/changelog/021-create-e14-no-resuelto.yaml
+
+  # Soporte para E-14 de partidos políticos
+  - include:
+      file: db/changelog/022-add-partido-e14-resultado.yaml
+  - include:
+      file: db/changelog/023-add-partido-e14-no-resuelto.yaml

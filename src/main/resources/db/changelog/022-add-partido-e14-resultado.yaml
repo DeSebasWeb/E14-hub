@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 022-add-partido-e14-resultado
+      author: Juan Sebastian Lopez
+      comment: "Agregar columna partido (nullable) a e14_resultado para soportar E-14 de partidos políticos. Ajustar unique constraint para permitir un E-14 regular + N de partido por mesa y tipo."
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE e14_resultado ADD COLUMN partido character varying(100);
+              CREATE INDEX idx_e14_resultado_partido ON e14_resultado (partido) WHERE partido IS NOT NULL;
+              ALTER TABLE e14_resultado DROP CONSTRAINT IF EXISTS uk_e14_resultado_mesa_tipo;
+              CREATE UNIQUE INDEX uk_e14_resultado_mesa_tipo_partido
+                ON e14_resultado (mesa_id, tipo, COALESCE(partido, '__REGULAR__'));

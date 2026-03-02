@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 023-add-partido-e14-no-resuelto
+      author: Juan Sebastian Lopez
+      comment: "Agregar columna partido (nullable) a e14_no_resuelto para registrar intentos fallidos de E-14 de partido."
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE e14_no_resuelto ADD COLUMN partido character varying(100);

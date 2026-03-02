@@ -12,5 +12,6 @@ public record E14Procesado(
         int codMipio,
         String nomMipio,
         int numeroMesa,
-        LocalDateTime recibidoAt
+        LocalDateTime recibidoAt,
+        String partido
 ) {}

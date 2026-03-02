@@ -137,7 +137,7 @@ class CoberturaRestControllerTest {
         when(queryPort.listarProcesados(null)).thenReturn(List.of(
                 new E14Procesado(1L, "E14_SEN_X_05_001.pdf", "SENADO", "RECIBIDO",
                         5, "Antioquia", 1, "Medellin", 1,
-                        LocalDateTime.of(2026, 1, 15, 10, 30))
+                        LocalDateTime.of(2026, 1, 15, 10, 30), null)
         ));
 
         mockMvc.perform(get("/api/cobertura/procesados"))

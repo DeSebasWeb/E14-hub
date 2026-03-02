@@ -97,9 +97,79 @@ public class JpaE14ResultadoPersistenceAdapter implements E14ResultadoPersistenc
     }
 
     @Override
+    public boolean savePartido(String e14Name, String partido, String tipo, DivipolCode divipol) {
+        int codDepto = parseIntSafe(divipol.codigoDepartamento());
+        int codMipio = parseIntSafe(divipol.codigoMunicipio());
+        int codZona = parseIntSafe(divipol.zona());
+        int mesa = parseIntSafe(divipol.mesa());
+
+        // 1. Resolver puesto_id desde divipol
+        var puestoOpt = divipolRepository.findByCodDeptoAndCodMipioAndCodZonaAndCodPuesto(
+                codDepto, codMipio, codZona, divipol.puesto());
+
+        if (puestoOpt.isEmpty()) {
+            logger.warning(() -> "Divipol not found for partido E-14: " + e14Name);
+            saveNoResueltoPartido(e14Name, partido, divipol, MotivoNoResuelto.DIVIPOL_NO_ENCONTRADA);
+            return false;
+        }
+
+        int puestoId = puestoOpt.get().getIdDivipol();
+
+        // 2. Resolver mesa_id
+        var mesaOpt = mesaVotacionRepository.findByPuestoIdAndNumeroMesa(puestoId, mesa);
+
+        if (mesaOpt.isEmpty()) {
+            logger.warning(() -> "Mesa not found for partido E-14: " + e14Name);
+            saveNoResueltoPartido(e14Name, partido, divipol, MotivoNoResuelto.MESA_NO_ENCONTRADA);
+            return false;
+        }
+
+        // 3. Validar tipo
+        try {
+            TipoE14.valueOf(tipo);
+        } catch (IllegalArgumentException e) {
+            logger.warning(() -> "Tipo no reconocido para partido E-14: " + tipo);
+            saveNoResueltoPartido(e14Name, partido, divipol, MotivoNoResuelto.TIPO_NO_RECONOCIDO);
+            return false;
+        }
+
+        // 4. Persistir con partido
+        var entity = new E14ResultadoJpaEntity();
+        entity.setE14Name(e14Name);
+        entity.setMesaId(mesaOpt.get().getId());
+        entity.setTipo(tipo);
+        entity.setPartido(partido);
+        entity.setEstado("RECIBIDO");
+
+        var now = LocalDateTime.now();
+        entity.setRecibidoAt(now);
+        entity.setCreatedDate(now);
+        entity.setLastModifiedDate(now);
+
+        repository.save(entity);
+        return true;
+    }
+
+    @Override
     public void saveNoResuelto(String e14Name, DivipolCode divipol, MotivoNoResuelto motivo) {
         var entity = new E14NoResueltoJpaEntity();
         entity.setE14Name(e14Name);
+        entity.setCodDepto(divipol.codigoDepartamento());
+        entity.setCodMipio(divipol.codigoMunicipio());
+        entity.setZona(divipol.zona());
+        entity.setPuesto(divipol.puesto());
+        entity.setMesa(divipol.mesa());
+        entity.setMotivo(motivo.name());
+        entity.setCreatedDate(LocalDateTime.now());
+
+        noResueltoRepository.save(entity);
+    }
+
+    @Override
+    public void saveNoResueltoPartido(String e14Name, String partido, DivipolCode divipol, MotivoNoResuelto motivo) {
+        var entity = new E14NoResueltoJpaEntity();
+        entity.setE14Name(e14Name);
+        entity.setPartido(partido);
         entity.setCodDepto(divipol.codigoDepartamento());
         entity.setCodMipio(divipol.codigoMunicipio());
         entity.setZona(divipol.zona());

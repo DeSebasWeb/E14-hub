@@ -35,4 +35,22 @@ public class RegisterE14Service implements RegisterE14UseCase {
                     + ", mesa=" + divipol.mesa() + "]");
         }
     }
+
+    @Override
+    public void registerPartidoE14(String partido, String archivo, String tipo, DivipolCode divipol) {
+        String e14Name = partido + "-" + archivo;
+
+        if (persistence.existsByE14Name(e14Name)) {
+            logger.info(() -> "Partido E-14 already registered, skipping: " + e14Name);
+            return;
+        }
+
+        boolean saved = persistence.savePartido(e14Name, partido, tipo, divipol);
+        if (saved) {
+            logger.info(() -> "Partido E-14 registered: " + e14Name
+                    + " [partido=" + partido + ", tipo=" + tipo
+                    + ", dep=" + divipol.codigoDepartamento()
+                    + ", mesa=" + divipol.mesa() + "]");
+        }
+    }
 }

@@ -81,11 +81,77 @@ class KafkaE14ConsumerTest {
         assertEquals("000", divipolCaptor.getValue().codigoMunicipio());
     }
 
+    // ========== E-14 Partido ==========
+
+    @Test
+    void shouldDeserializePartidoEventAndCallUseCase() {
+        Map<String, Object> event = buildValidPartidoEvent();
+
+        consumer.onE14Processed(event);
+
+        var partidoCaptor = ArgumentCaptor.forClass(String.class);
+        var archivoCaptor = ArgumentCaptor.forClass(String.class);
+        var tipoCaptor = ArgumentCaptor.forClass(String.class);
+        var divipolCaptor = ArgumentCaptor.forClass(DivipolCode.class);
+
+        verify(useCase).registerPartidoE14(
+                partidoCaptor.capture(), archivoCaptor.capture(),
+                tipoCaptor.capture(), divipolCaptor.capture());
+
+        assertEquals("pacto-historico", partidoCaptor.getValue());
+        assertEquals("E14_PH_SEN.pdf", archivoCaptor.getValue());
+        assertEquals("SENADO", tipoCaptor.getValue());
+        assertEquals("72", divipolCaptor.getValue().codigoDepartamento());
+        assertEquals("006", divipolCaptor.getValue().codigoMunicipio());
+
+        verify(useCase, never()).registerE14(any(), any());
+    }
+
+    @Test
+    void shouldHandleMissingArchivoInPartidoEvent() {
+        Map<String, Object> event = new HashMap<>();
+        event.put("partido", "pacto-historico");
+        event.put("tipo", "SENADO");
+        event.put("divipol", Map.of("codigoDepartamento", "72"));
+
+        consumer.onE14Processed(event);
+
+        verify(useCase, never()).registerPartidoE14(any(), any(), any(), any());
+        verify(useCase, never()).registerE14(any(), any());
+    }
+
+    @Test
+    void shouldHandleMissingTipoInPartidoEvent() {
+        Map<String, Object> event = new HashMap<>();
+        event.put("partido", "pacto-historico");
+        event.put("archivo", "E14.pdf");
+        event.put("divipol", Map.of("codigoDepartamento", "72"));
+
+        consumer.onE14Processed(event);
+
+        verify(useCase, never()).registerPartidoE14(any(), any(), any(), any());
+    }
+
     // ========== Helpers ==========
 
     private static Map<String, Object> buildValidEvent() {
         Map<String, Object> event = new HashMap<>();
         event.put("e14Name", "E14_SEN_X_72_001.pdf");
+        event.put("divipol", Map.of(
+                "codigoDepartamento", "72",
+                "codigoMunicipio", "006",
+                "zona", "99",
+                "puesto", "11",
+                "mesa", "001"
+        ));
+        return event;
+    }
+
+    private static Map<String, Object> buildValidPartidoEvent() {
+        Map<String, Object> event = new HashMap<>();
+        event.put("partido", "pacto-historico");
+        event.put("archivo", "E14_PH_SEN.pdf");
+        event.put("tipo", "SENADO");
         event.put("divipol", Map.of(
                 "codigoDepartamento", "72",
                 "codigoMunicipio", "006",

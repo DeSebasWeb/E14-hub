@@ -54,4 +54,39 @@ class RegisterE14ServiceTest {
 
         verify(persistence, times(2)).save(any(), any());
     }
+
+    // ========== E-14 Partido ==========
+
+    @Test
+    void shouldRegisterPartidoE14Successfully() {
+        var divipol = new DivipolCode("72", "006", "99", "11", "001");
+        when(persistence.existsByE14Name("pacto-historico-E14_PH.pdf")).thenReturn(false);
+        when(persistence.savePartido("pacto-historico-E14_PH.pdf", "pacto-historico", "SENADO", divipol))
+                .thenReturn(true);
+
+        service.registerPartidoE14("pacto-historico", "E14_PH.pdf", "SENADO", divipol);
+
+        verify(persistence).savePartido("pacto-historico-E14_PH.pdf", "pacto-historico", "SENADO", divipol);
+    }
+
+    @Test
+    void shouldSkipDuplicatePartidoE14() {
+        var divipol = new DivipolCode("72", "006", "99", "11", "001");
+        when(persistence.existsByE14Name("pacto-historico-E14_PH.pdf")).thenReturn(true);
+
+        service.registerPartidoE14("pacto-historico", "E14_PH.pdf", "SENADO", divipol);
+
+        verify(persistence, never()).savePartido(any(), any(), any(), any());
+    }
+
+    @Test
+    void shouldBuildCorrectE14NameForPartido() {
+        var divipol = new DivipolCode("05", "001", "01", "02", "003");
+        when(persistence.existsByE14Name("centro-democratico-archivo.pdf")).thenReturn(false);
+
+        service.registerPartidoE14("centro-democratico", "archivo.pdf", "CAMARA", divipol);
+
+        verify(persistence).savePartido(eq("centro-democratico-archivo.pdf"), eq("centro-democratico"),
+                eq("CAMARA"), eq(divipol));
+    }
 }

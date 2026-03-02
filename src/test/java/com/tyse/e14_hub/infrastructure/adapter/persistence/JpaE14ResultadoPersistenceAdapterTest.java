@@ -113,4 +113,65 @@ class JpaE14ResultadoPersistenceAdapterTest {
         assertEquals(100L, captor.getValue().getMesaId());
         verify(noResueltoRepo, never()).save(any(E14NoResueltoJpaEntity.class));
     }
+
+    // ========== savePartido ==========
+
+    @Test
+    void savePartidoReturnsTrueAndPersistsWithPartido() {
+        var divipol = new DivipolCode("72", "001", "0", "00", "030");
+        var divipolEntity = mock(com.tyse.e14_hub.infrastructure.adapter.persistence.entity.DivipolJpaEntity.class);
+        when(divipolEntity.getIdDivipol()).thenReturn(12345);
+        when(divipolRepo.findByCodDeptoAndCodMipioAndCodZonaAndCodPuesto(72, 1, 0, "00"))
+                .thenReturn(Optional.of(divipolEntity));
+        var mesaEntity = mock(com.tyse.e14_hub.infrastructure.adapter.persistence.entity.MesaVotacionJpaEntity.class);
+        when(mesaEntity.getId()).thenReturn(100L);
+        when(mesaRepo.findByPuestoIdAndNumeroMesa(12345, 30))
+                .thenReturn(Optional.of(mesaEntity));
+
+        boolean result = adapter.savePartido("pacto-historico-E14.pdf", "pacto-historico", "SENADO", divipol);
+
+        assertTrue(result);
+        var captor = ArgumentCaptor.forClass(E14ResultadoJpaEntity.class);
+        verify(resultadoRepo).save(captor.capture());
+        assertEquals("pacto-historico-E14.pdf", captor.getValue().getE14Name());
+        assertEquals("SENADO", captor.getValue().getTipo());
+        assertEquals("pacto-historico", captor.getValue().getPartido());
+        assertEquals(100L, captor.getValue().getMesaId());
+    }
+
+    @Test
+    void savePartidoReturnsFalseWhenDivipolNotFound() {
+        var divipol = new DivipolCode("72", "001", "0", "00", "030");
+        when(divipolRepo.findByCodDeptoAndCodMipioAndCodZonaAndCodPuesto(72, 1, 0, "00"))
+                .thenReturn(Optional.empty());
+
+        boolean result = adapter.savePartido("partido-E14.pdf", "partido-x", "SENADO", divipol);
+
+        assertFalse(result);
+        var captor = ArgumentCaptor.forClass(E14NoResueltoJpaEntity.class);
+        verify(noResueltoRepo).save(captor.capture());
+        assertEquals("DIVIPOL_NO_ENCONTRADA", captor.getValue().getMotivo());
+        assertEquals("partido-x", captor.getValue().getPartido());
+        verify(resultadoRepo, never()).save(any(E14ResultadoJpaEntity.class));
+    }
+
+    @Test
+    void savePartidoReturnsFalseWhenTipoInvalido() {
+        var divipol = new DivipolCode("72", "001", "0", "00", "030");
+        var divipolEntity = mock(com.tyse.e14_hub.infrastructure.adapter.persistence.entity.DivipolJpaEntity.class);
+        when(divipolEntity.getIdDivipol()).thenReturn(12345);
+        when(divipolRepo.findByCodDeptoAndCodMipioAndCodZonaAndCodPuesto(72, 1, 0, "00"))
+                .thenReturn(Optional.of(divipolEntity));
+        var mesaEntity = mock(com.tyse.e14_hub.infrastructure.adapter.persistence.entity.MesaVotacionJpaEntity.class);
+        when(mesaRepo.findByPuestoIdAndNumeroMesa(12345, 30))
+                .thenReturn(Optional.of(mesaEntity));
+
+        boolean result = adapter.savePartido("partido-E14.pdf", "partido-x", "INVALIDO", divipol);
+
+        assertFalse(result);
+        var captor = ArgumentCaptor.forClass(E14NoResueltoJpaEntity.class);
+        verify(noResueltoRepo).save(captor.capture());
+        assertEquals("TIPO_NO_RECONOCIDO", captor.getValue().getMotivo());
+        assertEquals("partido-x", captor.getValue().getPartido());
+    }
 }

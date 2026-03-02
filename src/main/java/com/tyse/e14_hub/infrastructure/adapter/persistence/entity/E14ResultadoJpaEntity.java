@@ -26,6 +26,9 @@ public class E14ResultadoJpaEntity {
     @Column(name = "tipo", nullable = false, length = 20)
     private String tipo;
 
+    @Column(name = "partido", length = 100)
+    private String partido;
+
     @Column(name = "estado", nullable = false, length = 20)
     private String estado = "RECIBIDO";
 
@@ -53,6 +56,9 @@ public class E14ResultadoJpaEntity {
 
     public String getTipo() { return tipo; }
     public void setTipo(String tipo) { this.tipo = tipo; }
+
+    public String getPartido() { return partido; }
+    public void setPartido(String partido) { this.partido = partido; }
 
     public String getEstado() { return estado; }
     public void setEstado(String estado) { this.estado = estado; }

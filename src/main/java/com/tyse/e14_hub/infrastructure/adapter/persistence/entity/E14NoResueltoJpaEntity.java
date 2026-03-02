@@ -35,6 +35,9 @@ public class E14NoResueltoJpaEntity {
     @Column(name = "mesa", length = 10)
     private String mesa;
 
+    @Column(name = "partido", length = 100)
+    private String partido;
+
     @Column(name = "motivo", nullable = false, length = 100)
     private String motivo;
 
@@ -55,6 +58,8 @@ public class E14NoResueltoJpaEntity {
     public void setPuesto(String puesto) { this.puesto = puesto; }
     public String getMesa() { return mesa; }
     public void setMesa(String mesa) { this.mesa = mesa; }
+    public String getPartido() { return partido; }
+    public void setPartido(String partido) { this.partido = partido; }
     public String getMotivo() { return motivo; }
     public void setMotivo(String motivo) { this.motivo = motivo; }
     public LocalDateTime getCreatedDate() { return createdDate; }
